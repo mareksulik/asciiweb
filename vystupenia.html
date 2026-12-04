@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prednášky, podcasty a rozhovory – Marek Šulik</title>
+  <meta name="description" content="Prednášky, workshopy, podcasty, rozhovory, články a ocenenia Mareka Šulika od roku 2011." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cascadia+Code:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{ --page:#F0E4DC; --text:#3A241C; --link:#8C4A33; --muted:#A08175; }
+    *{ box-sizing:border-box; }
+    html{ background:var(--page); }
+    body{
+      margin:0 auto; max-width:820px; padding:48px 40px 64px;
+      color:var(--text);
+      font-family:"Cascadia Code",monospace; font-weight:300; line-height:1.55;
+    }
+    html[lang="sk"] [lang="en"], html[lang="en"] [lang="sk"]{ display:none; }
+    a{ color:var(--link); }
+    a:hover, summary:hover{ opacity:.75; }
+    h1{ font-size:34px; line-height:1.2; margin:24px 0 4px; }
+    .deco{ color:var(--muted); margin:0 0 16px; }
+
+    #topbar{ position:absolute; top:16px; right:16px; display:flex; gap:6px; }
+    #topbar button{
+      font:300 13px "Cascadia Code",monospace; padding:3px 9px; cursor:pointer;
+      background:transparent; color:var(--text); border:1px solid var(--muted);
+    }
+    #topbar button[aria-pressed="true"]{ background:var(--text); color:var(--page); border-color:var(--text); }
+
+    /* štatistiky */
+    #totals{ display:grid; grid-template-columns:repeat(6,auto); justify-content:space-between; gap:16px; margin:32px 0; padding:0; list-style:none; font-size:13px; line-height:1.35; }
+    #totals a{ display:block; color:inherit; text-decoration:none; }
+    #totals b{ display:block; font-size:30px; line-height:1.2; color:var(--text); }
+    figure{ margin:0 0 32px; font-size:13px; }
+    figcaption{ margin-bottom:12px; font-size:14px; font-weight:700; }
+    figcaption small{ font-weight:300; }
+    .plot{ display:grid; grid-template-columns:152px repeat(var(--years),1fr); align-items:end; text-align:center; }
+    .plot .label{ text-align:left; line-height:26px; }
+    .cell{ position:relative; line-height:26px; cursor:default; }
+    .cell .bar{ width:18px; max-width:80%; margin:0 auto; background:repeating-linear-gradient(to top, var(--link) 0 3px, transparent 3px 4px); }
+    .heat{ color:var(--link); letter-spacing:-.5px; }
+    .heat.none{ color:var(--muted); }
+    .cell:hover, .cell:focus-visible{ outline:1px solid var(--muted); }
+    .tip{
+      display:none; position:absolute; z-index:1; bottom:100%; left:0; width:max-content; padding:4px 8px;
+      background:var(--text); color:var(--page); font-size:12px; line-height:1.5; letter-spacing:0; text-align:left; white-space:pre-line;
+    }
+    .late .tip{ left:auto; right:0; }
+    .cell:hover .tip, .cell:focus .tip{ display:block; }
+
+    main{ margin-top:32px; border-bottom:1px solid var(--muted); }
+    details{ border-top:1px solid var(--muted); }
+    summary{ display:flex; gap:1ch; padding:12px 0; cursor:pointer; list-style:none; }
+    summary::-webkit-details-marker{ display:none; }
+    summary::before{ content:"[+]"; color:var(--link); }
+    details[open] summary::before{ content:"[-]"; }
+    h2{ font-size:17px; line-height:inherit; margin:0; }
+    dl{ display:grid; grid-template-columns:auto 1fr; gap:8px 24px; margin:4px 0 32px; font-size:14px; line-height:1.5; }
+    dt{ grid-column:1; }
+    dd{ grid-column:2; margin:0; overflow-wrap:anywhere; }
+    dd + dt, dd + dt + dd{ margin-top:12px; }
+    small{ display:block; font-size:inherit; opacity:.75; }
+
+    @media (max-width:600px){
+      body{ padding:48px 16px; }
+      h1{ font-size:26px; }
+      dl{ column-gap:16px; }
+      #totals{ grid-template-columns:repeat(3,1fr); }
+      .plot{ grid-template-columns:repeat(var(--years),1fr); }
+      .plot .label{ grid-column:1 / -1; }
+      .plot .label:empty{ display:none; }
+    }
+  </style>
+  <script>
+    /* farby palety, ktorú si náhodne vybrala homepage */
+    try {
+      const theme = JSON.parse(sessionStorage.getItem("theme")) || {};
+      for (const k in theme) document.documentElement.style.setProperty(k, theme[k]);
+    } catch(e){}
+  </script>
+</head>
+<body>
+  <div id="topbar">
+    <button data-lang="sk">SK</button>
+    <button data-lang="en">EN</button>
+  </div>
+
+  <a href="index.html">&lt;- Marek Šulik</a>
+  <h1><span lang="sk">Prednášky, podcasty a rozhovory</span><span lang="en">Talks, podcasts and interviews</span></h1>
+  <p class="deco" aria-hidden="true">░░░░▒▒▒▒▓▓▓▓░░░░▒▒▒▒▓▓▓▓</p>
+  <p><span lang="sk">Prehľad mojich vystúpení, článkov a ocenení od roku 2011.</span><span lang="en">My talks, articles and awards since 2011. Titles are in their original language.</span></p>
+
+  <section id="stats" hidden>
+    <ul id="totals"></ul>
+    <figure>
+      <figcaption><span lang="sk">Vystúpenia podľa rokov</span><span lang="en">Appearances by year</span>
+        <small><span lang="sk">Prednášky, workshopy a podcasty</span><span lang="en">Talks, workshops and podcasts</span></small></figcaption>
+      <div class="plot" id="by-year"></div>
+    </figure>
+    <figure>
+      <figcaption><span lang="sk">O čom som hovoril</span><span lang="en">What I talked about</span>
+        <small><span lang="sk">Počet vystúpení na tému:</span><span lang="en">Appearances per topic:</span> ░░ 1–2 &nbsp;▒▒ 3–4 &nbsp;▓▓ 5–6 &nbsp;██ 7+</small></figcaption>
+      <div class="plot" id="by-topic"></div>
+    </figure>
+  </section>
+
+  <main><!-- nový záznam = nový <dd> pod príslušným rokom, data-n = počet termínov -->
+    <details open>
+      <summary><h2><span lang="sk">Konferencie a prednášky</span><span lang="en">Conferences and talks</span></h2></summary>
+      <dl>
+        <dt>2026</dt>
+        <dd><a href="https://marketingrulezz.sk/spikri/marek-sulik">Aby si zákazník spomenul práve na vás</a> <small>Marketing RULEZZ 2026, Growth Stage</small></dd>
+        <dd><a href="https://marketeris.sk/clanok/exkluzivny-workshop-na-marketing-rulezz-marketeri-nevedia-co-nevedia">Marketéri nevedia, čo nevedia: KNOW. GROW. EARN. (časť GROW)</a> <small>Marketing RULEZZ × EBMA</small></dd>
+        <dd><a href="https://digitalman.sk/blog/konferencia-bikoss26/">AI v malých firmách</a> <small>BIKOSS 2026, Stará tržnica</small></dd>
+        <dd><a href="https://www.linkedin.com/posts/sulik_bikoss26-activity-7518935841365291008-AyzD">Kedy je AI užitočná pre váš biznis a kedy je stratou času?</a> <small>BIKOSS 2026, Stará tržnica</small></dd>
+        <dd><a href="https://www.facebook.com/digitalnastrategia/videos/sez%C3%B3na-e-shopov-bezplatn%C3%BD-webin%C3%A1r-u%C5%BE-510/1604360297492326/">Sezóna e-shopov</a> <small>Digitálci × Allegro, webinár</small></dd>
+        <dd><a href="https://www.velkytyzdenmalychfiriem.sk/stretnutie">Praktické tipy na využitie AI</a> <small>Festival malých firiem</small></dd>
+        <dd>AI nástroje pre efektívny marketing <small>Upterdam 2026</small></dd>
+        <dd>Marketingová diagnostika <small>Nexteria</small></dd>
+        <dd><a href="https://luma.com/6aiqlror">AI agenti a marketingová diagnostika</a> <small>WhitePress Slovensko, webinár</small></dd>
+        <dd><a href="https://biznisranajky.sk/product/brp-45-marek-sulik-marketingova-diagnostika/">Marketingová diagnostika</a> <small>Biznis raňajky Poprad (BRP 45)</small></dd>
+        <dt>2025</dt>
+        <dd><a href="https://www.iabslovakia.sk/podujatia/marketing-rulezz-2025/">Double Impact: Keď sa stretne brand a performance</a> <small>Marketing RULEZZ 2025, IAB Slovakia</small></dd>
+        <dd><a href="https://trailblazercommunitygroups.com/events/details/salesforce-salesforce-user-group-bratislava-slovakia-presents-cloudy-with-a-chance-of-marketing-amp-meetings-bratislava-salesforce-community-4/">Marketingová diagnostika</a> <small>Bratislava Salesforce Community #4</small></dd>
+        <dd><a href="https://www.linkedin.com/posts/sulik_na-upterdam-sme-mali-tento-rok-s-mojim-spolo%C4%8Dn%C3%ADkom-activity-7379026412420214784-XxNA">Marketingová diagnostika</a> <small>Upterdam 2025</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=fAhJCuBF_RE">Ako budovať značku a predávať viac kníh online</a> <small>BRaK konferencia 2025</small></dd>
+        <dd><a href="https://visibility.sk/produkt/marketing-brunch-trendy-v-marketingu-na-rok-2025">Trendy v budovaní značiek</a> <small>Visibility Marketing Brunch</small></dd>
+        <dt>2024</dt>
+        <dd><a href="https://skladova.fmk.sk/event-item/optimalizacia-pre-vyhladavace/">Optimalizácia pre vyhľadávače</a> <small>Kreatívne centrum Skladová, Trnava</small></dd>
+        <dd>Sú tradičné médiá mŕtve? <small>FMK UCM, Týždeň vedy a techniky</small></dd>
+        <dd><a href="https://www.linkedin.com/posts/sulik_v%C4%8Dera-som-po-dlh%C5%A1ej-dobe-mal-mo%C5%BEnos%C5%A5-predn%C3%A1%C5%A1a%C5%A5-activity-7245335712722554880-Dal5">Ecommerce &amp; Marketing Review</a> <small>Upterdam 2024</small></dd>
+        <dt>2023</dt>
+        <dd>Performance v online marketingu <small>Marketing RULEZZ 2023</small></dd>
+        <dd><a href="https://visit.bloomreach.com/commerce-experience-live-krakow">Bloomreach Commerce Experience Live, Krakov</a></dd>
+        <dd><a href="https://www.youtube.com/watch?v=iQ03MLlv33M">Ako sa snažíme v Isadore robiť efektívny marketing?</a> <small>GymBeam Marketingový štvrtok, Košice</small></dd>
+        <dt>2022</dt>
+        <dd><a href="https://www.saec.sk/sk/article/4205/39/okruhly-stol-">Ako sa (z)mení reklama v on-line prostredí</a> <small>SAEC, Okrúhly stôl, Bratislava</small></dd>
+        <dt>2021</dt>
+        <dd><a href="https://www.citylife.sk/prednaska-diskusia/trendy-v-online-marketingu-kc-dunaj-bratislava">Ako sa zmení reklama v online prostredí? Od mikrocielenia späť k masovému zásahu</a> <small>Kulturmarket, KC Dunaj</small></dd>
+        <dt>2020</dt>
+        <dd><a href="https://www.linkedin.com/feed/update/urn:li:activity:6734828761759391744/">Ako oslovujeme MAMILov v Isadore?</a> <small>#ContentBoost, online</small></dd>
+        <dt>2019</dt>
+        <dd><a href="https://www.trnava-live.sk/2019/12/02/trnavski-marketeri-pokracuju-tretim-vydanim-marketingoveho-stretnutia-talk-marketing/">SEO</a> <small>talk! marketing vol. 3, Kino OKO Trnava</small></dd>
+        <dd>Nádvorie Trnava, ranný MEET</dd>
+        <dd>Ako vám pomôže webová analytika viac predávať? <small>Okrúhly stôl SAEC</small></dd>
+        <dd>Webová analytika <small>FMK UCM</small></dd>
+        <dd>Skutočný darček <small>Značka v stre(d/t)e záujmu, volume II.</small></dd>
+        <dt>2018</dt>
+        <dd>Google Analytics <small>FMK UCM</small></dd>
+        <dd>Ako si zvýšiť návštevnosť pomocou analýzy kľúčových slov <small>Nádvorie Trnava</small></dd>
+        <dd>Digitálna garáž, SEO a Google Search Console <small>Grow with Google, FM UK</small></dd>
+        <dd>Prečo je webová analytika dôležitá? <small>Grow with Google Roadshow, FM UK</small></dd>
+        <dd><a href="https://casopiskniznica.snk.sk/fileadmin/user_upload/Rocnik_2018/2/Kianicova.pdf">Efektívne využívanie sociálnej siete Facebook pre knižnice</a> <small>TLib 2018, Banská Bystrica</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=eJsdhPPTHEI">SEO nie je mŕtve a ani tak skoro nebude</a> <small>GymBeam Marketingový štvrtok, Košice</small></dd>
+        <dd><a href="https://www.facebook.com/FMK.UCM/photos/marek-%C5%A1ulik-visibility-enhanced-ecommerce/10156300749583784/">Enhanced Ecommerce</a> <small>Google day, FMK UCM</small></dd>
+        <dd>Webová analytika <small>Profesia Days 2018, Bratislava</small></dd>
+        <dd>Základy SEO <small>Ecommerce Poprad</small></dd>
+        <dt>2017</dt>
+        <dd>Základy SEO <small>Women Love Digital</small></dd>
+        <dd><a href="https://adma.sk/digital-rulezz-brainstorming-digitalnych-kreativcov-na-najvyssej-urovni/">Ako vyhrať Digital PIE?</a> <small>Digital RULEZZ 2017</small></dd>
+        <dd>Low Budget Marketing <small>FMK UCM, Týždeň vedy a techniky</small></dd>
+        <dd>Vyriešte pomocou analytiky vaše biznis problémy <small>Trend Online Academy</small></dd>
+        <dd>Low Budget Marketing <small>City University</small></dd>
+        <dd>Základy PPC reklamy na Facebooku <small>Digitálna noc kariéry</small></dd>
+        <dd>Content marketing vo Visibility <small>Digitálny štvrtok</small></dd>
+        <dd>Firemné blogovanie <small>FMK UCM</small></dd>
+        <dd>Začnite využívať dáta naplno <small>Okrúhly stôl SAEC</small></dd>
+        <dt>2016</dt>
+        <dd>Panelová diskusia <small>Daily Web 2017</small></dd>
+        <dd><a href="https://adma.sk/zbohom-digitalnechutovky-vidime-sa-buduci-rok/">Hľadajte príbehy v dátach</a> <small>Digitálne chuťovky s ADMA</small></dd>
+        <dd>Hľadajte príbehy v dátach <small>FMK UCM, Týždeň vedy a techniky</small></dd>
+        <dd>Vplyv online marketingu na offline a naopak <small>Union Digital &amp; Marketing Day</small></dd>
+        <dd>Ako efektívne využívať internet na šírenie svojej tvorby <small>Čepan Talks, Žilina a Banská Bystrica</small></dd>
+        <dd>Najväčšie SEO omyly <small>Visibility Pivo po 5.</small></dd>
+        <dd>Ako získať na web kvalitnú neplatenú návštevnosť? <small>Trend Online Academy 2016</small></dd>
+        <dd>SEO a WordPress <small>FMK UCM</small></dd>
+        <dd>Najväčšie SEO omyly <small>Online marketing v kartovom biznise</small></dd>
+        <dd><a href="https://www.motivp.com/shop/konference/Profesia_Days_2016_Bratislava">Ako si spraviť osobné PR cez sociálne siete</a> <small>Profesia Days 2016</small></dd>
+        <dd><a href="https://www.slideshare.net/shulo1">Online marketing pre neziskovky</a> <small>Dobrá krajina, Satori Stage</small></dd>
+        <dt>2015</dt>
+        <dd>Ako by mala vyzerať ideálna produktová stránka v e-shope? <small>Okrúhly stôl SAEC</small></dd>
+        <dd>Ako štvornásobne zvýšiť návštevnosť blogu <small>Online Summit 2015: Internet už nie je sexy</small></dd>
+        <dd>Ako robiť SEO v roku 2015? <small>Visibility Pivo po 5.</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=xtjwOEU7uHk">Content marketing v galériách</a> <small>Slovenská národná galéria, Zbierky v digitálnom veku</small></dd>
+        <dd><a href="https://adma.sk/konferencia-marketing-live-2015-vychytavky-a-rady-od-tych-najskusenejsich/">Funguje klasické SEO alebo nie?</a> <small>Marketing Live 2015</small></dd>
+        <dd><a href="https://slovakia.wordcamp.org/2015/speaker/marek-sulik/">Zmeny, ktoré nám pomohli strojnásobiť návštevnosť blogu</a> <small>WordCamp Slovensko</small></dd>
+        <dd>Úvod do webovej analytiky <small>FMK UCM</small></dd>
+        <dt>2014</dt>
+        <dd>Ako pomocou A/B testovania zvýšiť výkon webu <small>Digitálne chuťovky s ADMA</small></dd>
+        <dd>Ako robiť SEO v roku 2015 <small>Digital Marketing Club, Univerzita Komenského</small></dd>
+        <dd><a href="https://adma.sk/report-marketing-that-sells-2014/">Ako zladiť SEO, content marketing a komunikáciu na sociálnych sieťach pomocou tvorby person</a> <small>Marketing That Sells 2014</small></dd>
+        <dd>Ako sa nestratiť v App Store <small>Mobile RULEZZ 2014</small></dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary><h2><span lang="sk">Workshopy a kurzy</span><span lang="en">Workshops and courses</span></h2></summary>
+      <dl>
+        <dt>2026</dt>
+        <dd data-n="4">Claude Code pre začiatočníkov <small>Birne, workshop (10. 9., 1. 10., 5. 11., 3. 12.)</small></dd>
+        <dd data-n="4">AI workflow pre stratégiu a prieskum <small>Birne, webinár (21. 7., 11. 8., 8. 9., 12. 11.)</small></dd>
+        <dd><a href="https://www.linkedin.com/feed/update/urn:li:activity:7528857347985719297/">Firemný kontext, obsahový systém a GEO</a> <small>AI Ambassador Academy</small></dd>
+        <dd data-n="3">Audit PPC kampaní a SEO pomocou AI <small>Birne, webinár (28. 7., 1. 9., 27. 10.)</small></dd>
+        <dd data-n="7">Claude Code pre marketérov <small>Birne, workshop (5. 3., 9. 4., 7. 5., 21. 5., 4. 6., 25. 6., 2. 7.)</small></dd>
+        <dd><a href="https://www.linkedin.com/feed/update/urn:li:activity:7464612760383799296/">AI pre marketérov: Od promptov ku kontextu a hĺbkovému výskumu s NotebookLM (s Petrom Šebom)</a> <small>Birne, webinár</small></dd>
+        <dd data-n="3"><a href="https://birne.sk/akademia">Claude pre marketérov</a> <small>Birne, webinár (15. 4., 20. 5., 17. 6.)</small></dd>
+        <dd data-n="2"><a href="https://birne.sk/akademia/marketingova-diagnostika">Marketingová diagnostika</a> <small>Birne, celodenný workshop (12. 2., 12. 3.)</small></dd>
+        <dt>2025</dt>
+        <dd data-n="2"><a href="https://birne.sk/akademia/marketingova-diagnostika">Marketingová diagnostika</a> <small>Birne, celodenný workshop (23. 10., 27. 11.)</small></dd>
+        <dd><a href="https://hapsy.co/sk/e/positioning-znacky">Positioning značky pre začínajúce firmy (s Jakubom Hrušovským)</a> <small>KIRA Akadémia, Trnava</small></dd>
+        <dd data-n="3"><a href="https://www.linkedin.com/feed/update/urn:li:activity:7331224396541353984/">Problem Scoping Workshop</a> <small>Birne, dvojdňový workshop (24. – 25. 4., 15. – 16. 5., 12. – 13. 6.)</small></dd>
+        <dt>2023</dt>
+        <dd><a href="https://www.darujme.sk/blog/ako-na-fb-reklamy-pre-neziskovky-top-tipy/">Facebookové reklamy pre neziskovky</a> <small>Darujme.sk, webinár</small></dd>
+        <dd><a href="https://sokratovinstitut.sk/prezentacne-zrucnosti-a-online-marketing/">Prezentačné zručnosti a online marketing</a> <small>Sokratov inštitút</small></dd>
+        <dt>2022</dt>
+        <dd><a href="https://www.antenanet.sk/antena-works-online-marketing-a-praca-s-mladym-publikom">Online marketing a práca s mladým publikom</a> <small>Anténa WORKS!, Kino Úsmev Košice</small></dd>
+        <dt>2021</dt>
+        <dd><a href="https://tickpo.zoznam.sk/sk/listky/welearn-najnovsie-trendy-v-online-marketingu-24973/">Najnovšie trendy v online marketingu</a> <small>WeLearn, online</small></dd>
+        <dd>Webová analytika a práca s dátami v neziskovkách <small>Core4</small></dd>
+        <dt>2020</dt>
+        <dd>Úvod do marketingu <small>Butterfly Effect</small></dd>
+        <dt>2019</dt>
+        <dd>Performance marketing <small>Akadémia trnavského cechu</small></dd>
+        <dd><a href="https://www.linkedin.com/feed/update/urn:li:activity:6584726726352474113/">Reklama, predaj a dizajn služieb (séria workshopov)</a> <small>Echo × Kiuub, Trnava</small></dd>
+        <dd>Google Analytics pre pokročilých <small>Grow with Google</small></dd>
+        <dd>Online marketing a Google Analytics <small>Grow with Google a Perry Talents</small></dd>
+        <dd>Digitálne kampane <small>Coworking Cvernovka</small></dd>
+        <dd>Digitálne kampane <small>Open Society Foundation</small></dd>
+        <dd data-n="3">Stratégia vstupu na trh, webová analytika a kampane <small>Butterfly Effect (29. 4., 6. 6., 17. 6.)</small></dd>
+        <dd>Low Budget Marketing <small>Impact HUB Inkubátor</small></dd>
+        <dd data-n="2">Google Analytics <small>Grow with Google Certification Program (9. 5., 20. 5.)</small></dd>
+        <dt>2018</dt>
+        <dd>Low Budget Marketing <small>Butterfly Effect</small></dd>
+        <dd>Základy SEO a analýza kľúčových slov <small>Microsoft, séria webinárov</small></dd>
+        <dt>2017</dt>
+        <dd>Sociálne siete a správa obsahu <small>LEAF</small></dd>
+        <dd><a href="https://www.antenanet.sk/25-11-antena-works-online-marketing-pre-kulturne-organizacie-workshop">Online marketing pre kultúrne organizácie</a> <small>Anténa WORKS!, Nová synagóga Žilina</small></dd>
+        <dd>Použiteľnosť e-shopov <small>Visibility Biznis menu</small></dd>
+        <dd>Low Budget Marketing <small>Impact HUB Inkubátor</small></dd>
+        <dd>Google Analytics <small>Google Partners Analytics Academy</small></dd>
+        <dd><a href="https://www.startitup.sk/event/workshop_seo-basics-by-truniversity/">SEO basics</a> <small>Truniversity, Connect Olive</small></dd>
+        <dt>2016</dt>
+        <dd>Webová analytika <small>IAA Week 4, Bratislava</small></dd>
+        <dd>Facebook pre začiatočníkov <small>Visibility Biznis menu</small></dd>
+        <dd><a href="https://www.startitup.sk/event/business-women-workshop-facebook-strategia/">Facebook a Instagram stratégia</a> <small>Business Women Workshop</small></dd>
+        <dd>Ako na newsletter <small>Business Women Workshop</small></dd>
+        <dd>Low Budget Marketing <small>Impact HUB Inkubátor</small></dd>
+        <dd>Facebook kampane a stratégie <small>Business Women Workshop</small></dd>
+        <dd><a href="https://www.startitup.sk/event/business-women-workshop-nauc-sa-zaklady-seo/">Základy SEO</a> <small>Business Women Workshop, Impact HUB</small></dd>
+        <dd>Reklama na Facebooku a Instagrame <small>Business Women Workshop</small></dd>
+        <dd>Ako si vytvoriť newsletter a vyhodnocovať jeho úspešnosť <small>Business Women Workshop</small></dd>
+        <dd>Google Analytics pre pokročilých <small>Visibility Biznis menu</small></dd>
+        <dt>2015</dt>
+        <dd><a href="https://www.startitup.sk/event/visibility-biznis-menu-online-marketing-pre-vsetkych/">Analýza webu z pohľadu SEO</a> <small>Visibility Biznis menu, Impact HUB</small></dd>
+        <dd data-n="2">Low Budget Marketing <small>Impact HUB Inkubátor (26. 10., 30. 11.)</small></dd>
+        <dd>Email marketing <small>Visibility Biznis menu</small></dd>
+        <dd data-n="3">Analýza e-shopu z pohľadu SEO <small>Visibility Biznis menu (9. 4., 14. 5., 29. 10.)</small></dd>
+        <dd>Online marketing pre cestovné kancelárie <small>Visibility Biznis menu</small></dd>
+        <dd>Základy SEO a content marketingu <small>Truniversity</small></dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary><h2><span lang="sk">Podcasty a videorozhovory</span><span lang="en">Podcasts and video interviews</span></h2></summary>
+      <dl>
+        <dt>2026</dt>
+        <dd><a href="https://www.youtube.com/watch?v=E5j0SNcvGK8">Marek Šulik o AI v marketingu, a prečo nevie, čo bude robiť o dva roky</a> <small>biznis craft</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=jYZSKTUeTUI">Po tomto prídeš o robotu #ClaudeMarketing</a> <small>Buzzworld</small></dd>
+        <dd><a href="https://omny.fm/shows/2musecast/je-patri-fame">JE Patri FAME?</a> <small>2museCast</small></dd>
+        <dd><a href="https://podmaz.sk/podcast/adma-x-kiavcin-podcast/5580869429-adrullez09-kde-sa-lame-buducnost-e-commerce">#ADRullez09 Kde sa láme budúcnosť e-commerce</a> <small>ADMA x Kiavčin</small></dd>
+        <dt>2025</dt>
+        <dd><a href="https://www.youtube.com/watch?v=czwbITvj3hk">Spolupráca influencerov s politikmi nemá žiadne pravidlá</a> <small>Denník N, V redakcii</small></dd>
+        <dd><a href="https://www.linkedin.com/posts/sulik_kamil-aujesky-ma-znovu-pozval-do-svojho-podcastu-activity-7369651092067885057-r9KM">WAU, KAMIL, TO JE VÝBORNÝ NÁPAD!</a> <small>Žijeme sci-fi, 37. epizóda</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=X9x-PxfUbi4">O svetovom marketingu slovenskej značky Isadore</a> <small>Cieľovka #37 (JANDL)</small></dd>
+        <dd><a href="https://podmaz.sk/podcast/zijeme-sci-fi/9921765745-28-i-umela-inteligenica-ta-ne-nahradi">Umelá inteligencia ťa (ne)nahradí</a> <small>Žijeme sci-fi, 28. epizóda</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=bPGtM3lW_Mw">Náročné obdobie v Isadore, performance vs. brand, marketing bez dát</a> <small>Eshopový kráľ</small></dd>
+        <dt>2024</dt>
+        <dd><a href="https://podmaz.sk/podcast/marketing-k-obedu/7532576565-domaca-uloha-nauc-sa-novy-marketingovy-framework">Domáca úloha: Nauč sa nový marketingový framework</a> <small>Marketing k obedu</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=PSVXHaxBG3k">Koľko pozornosti venujeme reklame?</a> <small>Creative Academy</small></dd>
+        <dt>2023</dt>
+        <dd><a href="https://podmaz.sk/podcast/buzzworld-by-gabo-peto/3442542795-prepusti-svojho-ppc-ckara-ecommerce">Prepusti svojho PPC-čkára #ecommerce</a> <small>Buzzworld</small></dd>
+        <dd><a href="https://skpodcasty.sk/podcasty/ekonomia-ludskou-recou/epizoda/black-friday-u-nas-neponuka-vela-exkluzivneho-ako-si-dobre-vybrat-a-nenaletiet">Black Friday u nás neponúka veľa exkluzívneho. Ako si dobre vybrať a nenaletieť?</a> <small>Ekonómia ľudskou rečou</small></dd>
+        <dd><a href="https://www.youtube.com/watch?v=RjDGAxYbAVs">Ako expandovať na zahraničné trhy</a> <small>Skillmea</small></dd>
+        <dt>2022</dt>
+        <dd><a href="https://www.ecommercebridge.sk/ako-na-uspesny-brand-building-v-zahranici-marek-sulik-isadore/">Ako na úspešný brand building v zahraničí?</a> <small>Ecommerce Bridge</small></dd>
+        <dd><a href="https://skpodcasty.sk/podcasty/marketing-k-obedu/epizoda/ako-nezaspat-na-vavrinoch/">Ako nezaspať na vavrínoch</a> <small>Marketing k obedu</small></dd>
+        <dd><a href="https://skpodcasty.sk/podcasty/digitalna-univerzita/epizoda/nastavenie-ucinnej-medialnej-strategie-marek-sulik-marketingove-digitalky">Nastavenie účinnej mediálnej stratégie</a> <small>Digitálna univerzita, Marketingové digiTALKy</small></dd>
+        <dt>2021</dt>
+        <dd><a href="https://podmaz.sk/podcast/doba-digitalna/5097601681-ako-v-isadore-zmenili-krizu-na-najuspesnejsi-rok-marek-sulik-05">Ako v Isadore zmenili krízu na najúspešnejší rok</a> <small>Doba digitálna #05</small></dd>
+        <dt>2020</dt>
+        <dd><a href="https://www.websupport.sk/blog/2020/07/podcast-data-a-ich-vyuzitie-v-online-marketingu-marek-sulik/">Dáta a ich využitie v online marketingu</a> <small>Websupport</small></dd>
+        <dt>2018</dt>
+        <dd><a href="https://skpodcasty.sk/podcasty/dognet-podcast/epizoda/rozhovor-marek-o-tom-ako-sa-stat-online-marketing-konzultantom">Marek o tom, ako sa stať online marketing konzultantom</a> <small>Dognet Podcast</small></dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary><h2><span lang="sk">Rozhovory a zmienky v médiách</span><span lang="en">Press</span></h2></summary>
+      <dl>
+        <dt>2026</dt>
+        <dd><a href="https://bizniscraft.sk/p/ai-v-marketingu-produkciu-zvl-dne-sama-pri-strat-gii-a-kreativite-je-to-e-te-pol-na-pol">AI v marketingu: Produkciu zvládne sama, pri stratégii a kreativite je to ešte pol na pol</a> <small>biznis craft</small></dd>
+        <dd><a href="https://www.startitup.sk/ai-dokaze-firmam-usetrit-cele-dni-prace-slovenski-experti-odporucaju-nastroje-uz-od-20-eur-mesacne/">AI dokáže firmám ušetriť celé dni práce</a> <small>Startitup (partnerský obsah SLSP)</small></dd>
+        <dd><a href="https://strategie.hnonline.sk/news/marketing/96306782-marketeri-zakladaju-fame-firmam-chcu-pomahat-rozhodovat-na-zaklade-dokazov">Marketéri zakladajú FAME</a> <small>Stratégie</small></dd>
+        <dd><a href="https://www.slsp.sk/sk/biznis/inspiracie/konferencia/2026/rozhovor-marek-sulik">Najlepšie sa automatizujú veci, ktoré vás otravujú</a> <small>Slovenská sporiteľňa, BIKOSS</small></dd>
+        <dt>2025</dt>
+        <dd><a href="https://www.aktuality.sk/clanok/uo4v7ga/znama-optika-sa-dopustila-preslapov-po-nasom-upozorneni-chyby-napravila/">Porušovanie práv zákazníkov a pofidérna spolupráca s influencermi</a> <small>Aktuality.sk</small></dd>
+        <dt>2024</dt>
+        <dd><a href="https://fmk.ucm.sk/sk/aktuality/v-marketingu-nie-je-dolezite-ist-po-kvantite-hovori-nas-lektor-marek-sulik-dennik-n-2.html">V marketingu nie je dôležité ísť len po kvantite</a> <small>FMK UCM</small></dd>
+        <dd><a href="https://e.dennikn.sk/4058250/ludia-v-marketingu-maju-uz-po-par-rokoch-pocit-ze-vedia-vsetko-hovori-odbornik-na-marketing-marek-sulik-a-vybera-pat-knih/">Ľudia v marketingu majú už po pár rokoch pocit, že vedia všetko</a> <small>Denník E</small></dd>
+        <dd><a href="https://dennikn.sk/3973307/preco-slovaci-sleduju-ruzu-pre-nevestu-ideal-nastenky-z-mrazika-intrigy-aj-hladanie-romantickej-lasky-anketa/">Prečo Slováci sledujú Ružu pre nevestu</a> <small>Denník N</small></dd>
+        <dd><a href="https://visibility.sk/blog/linkedin-profily-ktore-sa-oplati-sledovat/">9 LinkedIn profilov, ktoré sa oplatí sledovať</a> <small>Visibility</small></dd>
+        <dd><a href="https://www.bloomreach.com/en/case-studies/isadore">Prípadová štúdia Isadore</a> <small>Bloomreach</small></dd>
+        <dd><a href="https://www.linkedin.com/feed/update/urn:li:activity:7154076664958697472/">Marš! medzi najlepšími newslettermi roka 2023</a> <small>podcast Klik</small></dd>
+        <dt>2023</dt>
+        <dd><a href="https://medialne.trend.sk/marketing/kto-patri-najlepsim-marketerom-slovenskom-linkedin-pozrite-rebricek-top-20">Top 20 najvplyvnejších marketérov na slovenskom LinkedIne (9. miesto)</a> <small>Mediálne / Trend</small></dd>
+        <dt>2022</dt>
+        <dd><a href="https://strategie.hnonline.sk/news/marketing/19278273-darwin-the-machins-hlasi-novu-posilu">Darwin &amp; the Machines hlási novú posilu</a> <small>Stratégie</small></dd>
+        <dt>2021</dt>
+        <dd><a href="https://strategie.hnonline.sk/news/blogy/2325552-share-of-search-pocet-vyhladavani-znacky-ako-predpoklad-podielu-na-trhu">Share of Search: Počet vyhľadávaní značky ako predpoklad podielu na trhu</a> <small>Stratégie</small></dd>
+        <dd><a href="https://www.trend.sk/spravy/cyklistiky-biznisu-bratia-velitsovci-svojim-oblecenim-dobijaju-svet-priamo-puchova">Bratia Velitsovci vytrieskali z koronakrízy enormný rast</a> <small>Trend</small></dd>
+        <dt>2018</dt>
+        <dd><a href="https://strategie.hnonline.sk/news/marketing/1811889-na-trh-prichadza-nova-agentura-jej-nazov-je-echo">Na trh prichádza nová agentúra. Jej názov je Echo</a> <small>Stratégie</small></dd>
+        <dt>2017</dt>
+        <dd><a href="https://www.antenanet.sk/na-facebooku-su-uz-vsetci-marek-sulik-a-online-marketing">Na Facebooku sú už všetci</a> <small>Anténa</small></dd>
+        <dd><a href="https://dennikn.sk/823878/falosny-konspiracny-vyskum-zistoval-co-vieme-o-romoch-vsetko-spravne-mala-len-patina/">Falošný konšpiračný výskum zisťoval, čo vieme o Rómoch</a> <small>Denník N</small></dd>
+        <dt>2014</dt>
+        <dd><a href="https://visibility.sk/pre-media/visibility-je-klucovym-partnerom-google-na-slovensku/">Visibility je kľúčovým partnerom Google na Slovensku</a> <small>Visibility</small></dd>
+        <dt>–</dt>
+        <dd><a href="https://www.whitepress.com/sk/blog/1086/inspirativne-osobnosti-slovenskeho-marketingu">Inšpiratívne osobnosti online marketingu na Slovensku</a> <small>WhitePress</small></dd>
+        <dd><a href="https://www.ucm.sk/sk/absolventi/absolventi/marek-sulik.html">Profil absolventa</a> <small>UCM v Trnave</small></dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary><h2><span lang="sk">Štúdie a články</span><span lang="en">Papers and articles</span></h2></summary>
+      <dl>
+        <dt>2026</dt>
+        <dd><a href="https://doi.org/10.1057/s41270-026-00541-8">When reach and loyalty scale together: a digital music benchmark for marketing analytics</a> <small>Journal of Marketing Analytics</small></dd>
+        <dd><a href="https://doi.org/10.1007/s11573-026-01276-9">Double Jeopardy in digital entertainment: a preregistered movie-level replication with an exploratory franchise extension using MovieLens 32M</a> <small>Journal of Business Economics</small></dd>
+        <dd><a href="https://doi.org/10.1007/s11002-026-09817-6">Double Jeopardy in digital entertainment: a replication corner study using Steam data</a> <small>Marketing Letters</small></dd>
+        <dd><a href="https://www.ucm.sk/files/publikacie/quo-vadis-2026.pdf">What Predicts Player Loyalty in Digital Games? Testing the Double Jeopardy Law on Steam</a> <small>zborník Quo Vadis 2026</small></dd>
+        <dt>2025</dt>
+        <dd><a href="https://doi.org/10.34135/mmidentity-2025-63">The Double Jeopardy Law as a NES Challenge to Marketing Communication</a> <small>zborník Marketing &amp; Media Identity 2025</small></dd>
+        <dt>2023</dt>
+        <dd><a href="https://dennikn.sk/autor/marek-sulik/">Newsletter Marš!</a> <small>Denník N</small></dd>
+        <dt>2018</dt>
+        <dd><a href="https://visibility.sk/blog/author/sulik/">Články o SEO, analytike a reklame (2011 – 2018)</a> <small>blog Visibility</small></dd>
+        <dt>2016</dt>
+        <dd>Google Analytics a analytika webu <small>Super Affiliate Academy</small></dd>
+        <dd><a href="https://amcham.sk/publications/issues/2016-05-branding-and-marketing">The path to a successful company blog</a> <small>AmCham Connection</small></dd>
+        <dd><a href="https://web.archive.org/web/20250525020159/https://remax-slovakia.sk/blog/ako-vam-webova-analytika-moze-pomoct-viac-predavat-v-realitnom-trhu">Ako vám webová analytika môže pomôcť viac predávať v realitnom trhu</a> <small>Remax blog</small></dd>
+        <dt>2015</dt>
+        <dd><a href="https://www.startitup.sk/najcastejsie-chyby-uchadzacov-pracu/">Najčastejšie chyby uchádzačov o prácu</a> <small>Startitup</small></dd>
+        <dd><a href="https://www.websupport.sk/blog/2015/11/zjednoduste-si-zivot-s-rozsireniami-pre-google-docs-a-spreadsheet/">Zjednodušte si život s rozšíreniami pre Google Docs a Spreadsheet</a> <small>Websupport</small></dd>
+        <dd><a href="https://www.websupport.sk/blog/2015/09/12-najlepsich-zdrojov-bezplatnych-obrazkov/">12 najlepších zdrojov bezplatných obrázkov</a> <small>Websupport</small></dd>
+        <dd>Bez čoho sa nezaobíde fungujúci elektronický obchod <small>Trend 37/2015</small></dd>
+        <dd><a href="https://amcham.sk/publications/issues/2015-02-branding-and-marketing">Web analytics is not quantum physics</a> <small>AmCham Connection</small></dd>
+        <dd>Kvalitná analýza ako najlepší základ vášho webu <small>PC Revue</small></dd>
+        <dd><a href="https://web.archive.org/web/20150613012122/http://www.preklik.sk:80/kedy-zverit-spravu-ppc-kampani-agenture-kedy-nie/">Kedy zveriť správu PPC kampaní agentúre?</a> <small>Preklik</small></dd>
+        <dt>2014</dt>
+        <dd>Sprievodca content marketingom (s Júliou Michálekovou)</dd>
+        <dd>Chcete nových zákazníkov? Pomôže dobrá reputácia <small>Stratégie</small></dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary><h2><span lang="sk">Ocenenia a poroty</span><span lang="en">Awards and juries</span></h2></summary>
+      <dl>
+        <dt>2025</dt>
+        <dd><a href="https://www.linkedin.com/feed/update/urn:li:activity:7398721155383062528/">Granátové jablko Mariána Matyáša, FMK UCM</a></dd>
+        <dd><a href="https://badges.bloomreach.com/credentials/b9893eb5-05f7-42f0-a361-ea30e892f59f">Bloomreach Ambassador 2025</a></dd>
+        <dt>2021</dt>
+        <dd><a href="https://mars.mareksulik.sk/p/ako-sa-nam-podarilo-vyhrat-zlatu">Zlatá Euro Effie, Isadore „Cycling Struggles“</a></dd>
+        <dd><a href="https://www.zlatyklinec.sk/archiv">Zlatý klinec v kategórii Film a Strieborný klinec v kategórii Duch doby, Isadore „Cycling Struggles“</a></dd>
+        <dt>2020</dt>
+        <dd><a href="https://strategie.hnonline.sk/news/marketing/15087140-uspesna-euro-effie-pre-slovenske-agentury-tri-si-odnasaju-zlate-a-strieborne-ocenenie">Hodnotenie Stratégií, najlepší TV spot roka, Isadore „Cycling Struggles“</a></dd>
+        <dd><a href="https://adma.sk/zoznam-sa-s-porotou-digital-pie-2020/">Porota Digital PIE</a></dd>
+        <dt>2017</dt>
+        <dd><a href="https://adma.sk/inspiracia-vitazmi-digital-pie-2017/">Porota Digital PIE</a></dd>
+      </dl>
+    </details>
+  </main>
+
+<script>
+const buttons = document.querySelectorAll("#topbar button");
+function setLang(lang){
+  document.documentElement.lang = lang;
+  buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  try { localStorage.setItem("lang", lang); } catch(e){}
+}
+buttons.forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+let saved;
+try { saved = localStorage.getItem("lang"); } catch(e){}
+setLang(saved === "en" ? "en" : "sk");
+
+/* štatistiky sa počítajú zo zoznamov na stránke, takže sa menia s každým novým <dd> */
+const t = (sk, en) => `<span lang="sk">${sk}</span><span lang="en">${en}</span>`;
+const sections = [...document.querySelectorAll("main details")];
+const items = sections.map(section => {
+  let year;
+  return [...section.querySelectorAll("dt, dd")].flatMap(el => {
+    if (el.tagName === "DT"){ year = +el.textContent; return []; }
+    return Array(+el.dataset.n || 1).fill({ year, title: el.firstChild.textContent });
+  });
+});
+
+const names = [["prednášok","talks"], ["workshopov a kurzov","workshops and courses"], ["podcastov a videí","podcasts and videos"],
+  ["zmienok v médiách","press mentions"], ["štúdií a článkov","papers and articles"], ["ocenení a porôt","awards and juries"]];
+const totals = document.getElementById("totals");
+totals.innerHTML = names.map((n, i) => `<li><a href="#s${i}"><b>${items[i].length}</b>${t(...n)}</a></li>`).join("");
+sections.forEach((s, i) => s.id = "s" + i);
+totals.addEventListener("click", e => {
+  const a = e.target.closest("a");
+  if (a) document.querySelector(a.hash).open = true;
+});
+
+const live = items.slice(0, 3);   // prednášky, workshopy, podcasty
+const all = live.flat();
+const first = Math.min(...all.map(x => x.year)), last = Math.max(...all.map(x => x.year));
+const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+const late = y => y > (first + last) / 2 ? " late" : "";
+document.getElementById("stats").style.setProperty("--years", years.length);
+
+const yearRow = `<span class="label"></span>` + years.map(y => `<span class="cell">’${String(y).slice(2)}</span>`).join("");
+document.getElementById("by-year").innerHTML = `<span class="label"></span>` + years.map(y => {
+  const [a, b, c] = live.map(list => list.filter(x => x.year === y).length), n = a + b + c;
+  return `<div class="cell${late(y)}" tabindex="0">${n}<div class="bar" style="height:${n * 4}px"></div>
+    <span class="tip">${t(`${y}\nprednášky: ${a}\nworkshopy: ${b}\npodcasty: ${c}`, `${y}\ntalks: ${a}\nworkshops: ${b}\npodcasts: ${c}`)}</span></div>`;
+}).join("") + yearRow;
+
+const topics = [
+  ["SEO a obsah", "SEO and content", /SEO|vyhľadáva|kľúčov|návštevnosť|content|blog|newsletter/i],
+  ["Analytika a dáta", "Analytics and data", /analyt|dát|A\/B|Enhanced Ecommerce/i],
+  ["Reklama a siete", "Ads and social", /reklam|kampan|PPC|performance|facebook|instagram|sociáln/i],
+  ["Značka a stratégia", "Brand and strategy", /znač(k|iek)|brand|stratég|diagnost|positioning|Problem Scoping|spomenul|nevedia/i],
+  ["AI", "AI", /\bAI\b|Claude|umelá/i],
+];
+document.getElementById("by-topic").innerHTML = topics.map(([sk, en, re]) => `<span class="label">${t(sk, en)}</span>` + years.map(y => {
+  const n = all.filter(x => x.year === y && re.test(x.title)).length;
+  const shade = n ? "░▒▓█"[Math.min(3, Math.ceil(n / 2) - 1)].repeat(2) : "·";
+  return `<span class="cell heat${n ? "" : " none"}${late(y)}">${shade}<span class="tip">${t(sk, en)} ${y}: ${n}</span></span>`;
+}).join("")).join("") + yearRow;
+document.getElementById("stats").hidden = false;
+</script>
+</body>
+</html>

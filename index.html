@@ -171,6 +171,7 @@
 
         <h1>Kde ma ešte nájdeš?</h1>
         <p>Aktívny som na <a href="https://twitter.com/shulo">X</a>, <a href="https://www.linkedin.com/in/sulik/">LinkedIne</a>, <a href="https://www.instagram.com/mareksulik/">Instagrame</a> alebo <a href="https://www.strava.com/athletes/3492382">Strave</a>.</p>
+        <p>-&gt;&gt; <a href="vystupenia.html">Prednášky, podcasty a rozhovory</a></p>
         <p>-&gt;&gt; <a href="https://finstat.sk/50464892/obchodny_register">Fakturačné údaje</a></p>
       </div>
 
@@ -210,6 +211,7 @@
 
         <h1>Where else to find me</h1>
         <p>I’m active on <a href="https://twitter.com/shulo">X</a>, <a href="https://www.linkedin.com/in/sulik/">LinkedIn</a>, <a href="https://www.instagram.com/mareksulik/">Instagram</a> or <a href="https://www.strava.com/athletes/3492382">Strava</a>.</p>
+        <p>-&gt;&gt; <a href="vystupenia.html">Talks, podcasts and interviews</a></p>
         <p>-&gt;&gt; <a href="https://finstat.sk/50464892/obchodny_register">Billing details</a></p>
       </div>
     </div>
@@ -346,6 +348,11 @@ function applyTheme(){
   rs.setProperty("--muted", P.page.muted);
   lastPageC = rgbStr(mixRGB(gradRGB(P.bg, 0), hex2rgb(P.paper), P.wash ?? 0.72));
   rs.setProperty("--page", lastPageC);
+  /* podstránka vystupenia.html preberie rovnaké farby */
+  try {
+    sessionStorage.setItem("theme", JSON.stringify({
+      "--page":lastPageC, "--text":P.page.text, "--link":P.page.link, "--muted":P.page.muted }));
+  } catch(e){}
 }
 
 /* rozmery boxu, ktorý má portrét vyplniť bez medzier */
